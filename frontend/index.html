@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MailMind — Smart Email Triage System</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="assets/css/style.css" />
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <div class="header-inner">
+          <div class="logo">
+            <div class="logo-icon">✉</div>
+            <div>
+              <div class="logo-text">Mail<span>Mind</span></div>
+              <div class="logo-sub">Smart Email Triage System</div>
+            </div>
+          </div>
+          <div class="header-right">
+            <div class="api-status" id="api-status">
+              <div class="dot offline"></div>
+              <span id="status-text">Connecting...</span>
+            </div>
+            <div class="header-badge">Shubhshastra Hackathon 2026</div>
+          </div>
+        </div>
+      </header>
+
+      Stats
+      <!-- <div class="stats-row">
+        <div class="stat-card urgent-card">
+          <div class="stat-label">Urgent</div>
+          <div class="stat-value urgent" id="count-urgent">0</div>
+          <div class="stat-delta">needs action now</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Support</div>
+          <div class="stat-value support" id="count-support">0</div>
+          <div class="stat-delta">awaiting response</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Normal</div>
+          <div class="stat-value normal" id="count-normal">0</div>
+          <div class="stat-delta">in queue</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Spam</div>
+          <div class="stat-value spam" id="count-spam">0</div>
+          <div class="stat-delta">filtered out</div>
+        </div>
+      </div> -->
+      <div class="mini-stats">
+        <span class="mini urgent">🔴 Urgent <b id="count-urgent">0</b></span>
+        <span class="mini support">🟡 Support <b id="count-support">0</b></span>
+        <span class="mini normal">🔵 Normal <b id="count-normal">0</b></span>
+        <span class="mini spam">⚫ Spam <b id="count-spam">0</b></span>
+      </div>
+
+      <!-- Main Grid -->
+      <div class="main-grid">
+        <!-- Input Panel -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Classify Email</div>
+            <div class="panel-tag">New Email</div>
+          </div>
+          <div class="panel-body">
+            <div class="lang-toggle">
+              <button class="lang-btn active" onclick="setLang('en', this)">
+                English
+              </button>
+              <button class="lang-btn" onclick="setLang('hi', this)">
+                हिंदी
+              </button>
+              <button class="lang-btn" onclick="setLang('mix', this)">
+                Hinglish
+              </button>
+            </div>
+
+            <div class="samples">
+              <!-- <span class="sample-label">Try sample:</span> -->
+              <button class="sample-btn" onclick="loadSample('urgent')">
+                🔴 Urgent
+              </button>
+              <button class="sample-btn" onclick="loadSample('support')">
+                🟡 Support
+              </button>
+              <button class="sample-btn" onclick="loadSample('normal')">
+                🔵 Normal
+              </button>
+              <button class="sample-btn" onclick="loadSample('spam')">
+                ⚫ Spam
+              </button>
+              <button class="sample-btn" onclick="loadSample('hindi')">
+                🇮🇳 Hindi
+              </button>
+            </div>
+
+            <div class="input-group">
+              <label class="input-label">From</label>
+              <input
+                type="text"
+                class="input-field"
+                id="email-from"
+                placeholder="sender@example.com"
+              />
+            </div>
+            <div class="input-group">
+              <label class="input-label">Subject</label>
+              <input
+                type="text"
+                class="input-field"
+                id="email-subject"
+                placeholder="Email subject line..."
+              />
+            </div>
+            <div class="input-group">
+              <label class="input-label">Body</label>
+              <textarea
+                class="input-field"
+                id="email-body"
+                placeholder="Paste email content here..."
+              ></textarea>
+            </div>
+
+            <button
+              class="classify-btn"
+              id="classify-btn"
+              onclick="classifyEmail()"
+            >
+              Classify Email
+            </button>
+          </div>
+        </div>
+
+        <!-- Result Panel -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Classification Result</div>
+            <div class="panel-tag">AI Output</div>
+          </div>
+          <div class="panel-body">
+            <div class="result-area">
+              <div class="result-empty" id="result-empty">
+                <div class="empty-icon">🤖</div>
+                <p>Paste an email and click classify</p>
+              </div>
+              <div class="result-card" id="result-card">
+                <div class="result-top">
+                  <div class="result-badge" id="result-badge">—</div>
+                  <div class="result-meta" id="result-meta"></div>
+                </div>
+                <div id="confidence-bars"></div>
+                <div class="reply-section">
+                  <div class="reply-header">
+                    <span class="reply-title">✦ Auto-generated reply</span>
+                    <button class="copy-btn" onclick="copyReply()">Copy</button>
+                  </div>
+                  <div class="reply-text" id="reply-text">—</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Queue -->
+      <div class="panel queue-panel">
+        <div class="panel-header">
+          <div class="panel-title">Email Queue</div>
+          <div style="display: flex; gap: 10px; align-items: center">
+            <button class="refresh-btn" onclick="loadStats()">↻ Refresh</button>
+            <div class="panel-tag" id="queue-count">0 emails</div>
+          </div>
+        </div>
+        <table class="queue-table">
+          <thead>
+            <tr>
+              <th>Ticket</th>
+              <th>Sender</th>
+              <th>Subject</th>
+              <th>Category</th>
+              <th>Priority</th>
+              <th>Time</th>
+            </tr>
+          </thead>
+          <tbody id="queue-body">
+            <tr>
+              <td colspan="6" class="empty-row">No emails classified yet</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <script src="assets/js/samples.js"></script>
+    <script src="assets/js/app.js"></script>
+  </body>
+</html>
